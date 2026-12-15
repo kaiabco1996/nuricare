@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-paper text-navy-deep font-sans antialiased;
+  }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+}
+
+@layer components {
+  .card {
+    @apply bg-paper-card border border-paper-line rounded-2xl shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary { @apply btn bg-nuri-500 text-white hover:bg-nuri-600 px-4 py-2.5; }
+  .btn-ghost { @apply btn bg-transparent text-navy hover:bg-nuri-50 px-4 py-2.5; }
+  .btn-outline { @apply btn border border-paper-line bg-paper-card text-navy hover:border-nuri-300 px-4 py-2.5; }
+  .btn-sm { @apply px-3 py-1.5 text-sm; }
+  .input {
+    @apply w-full rounded-xl border border-paper-line bg-white px-3.5 py-2.5 text-navy-deep placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-nuri-300 focus:border-nuri-400;
+  }
+}
+
+/* subtle paper texture via layered radial glows */
+.app-bg {
+  background-color: #f6f2ea;
+  background-image:
+    radial-gradient(900px 500px at 100% -5%, rgba(87,183,206,0.16), transparent 55%),
+    radial-gradient(700px 500px at -5% 110%, rgba(47,107,255,0.08), transparent 55%);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(13,41,66,0.15); border-radius: 999px; }

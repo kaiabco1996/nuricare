@@ -1,0 +1,13 @@
+# Render Blueprint — one web service running the all-in-one Nuri Care server
+# (built web app + booking/queue/EMR API + Socket.IO realtime), from the Dockerfile.
+services:
+  - type: web
+    name: nuricare-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production

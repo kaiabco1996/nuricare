@@ -1,0 +1,10 @@
+node_modules/
+**/node_modules/
+dist/
+apps/web/dist/
+apps/server/dist/
+*.log
+apps/server/nuricare.db
+apps/server/nuricare.db-*
+.DS_Store
+Nuri Care Proposal.pdf

@@ -1,0 +1,20 @@
+{
+  "name": "nuricare",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Nuri Care — investor prototype (Patient Portal, Clinic Portal, EMR)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run seed --workspace @nuricare/server && concurrently -n server,web -c blue,green \"npm run dev --workspace @nuricare/server\" \"npm run dev --workspace @nuricare/web\"",
+    "dev:server": "npm run dev --workspace @nuricare/server",
+    "dev:web": "npm run dev --workspace @nuricare/web",
+    "seed": "npm run seed --workspace @nuricare/server",
+    "build": "npm run build --workspace @nuricare/web && npm run bundle --workspace @nuricare/server",
+    "start": "npm run seed --workspace @nuricare/server && node apps/server/dist/server.cjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

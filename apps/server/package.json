@@ -1,0 +1,23 @@
+{
+  "name": "@nuricare/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node dist/server.cjs",
+    "bundle": "esbuild src/index.js --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=dist/server.cjs",
+    "seed": "node src/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "nanoid": "^5.0.7",
+    "socket.io": "^4.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}
