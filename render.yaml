@@ -17,8 +17,8 @@ services:
       # (also accepts false/0/no), then restart — no rebuild needed.
       # Available: FEATURE_INSURANCE, FEATURE_EMR, FEATURE_PAYMENTS,
       #            FEATURE_MESSAGING, FEATURE_MEDICATIONS, FEATURE_MAP, FEATURE_REPORTS
-      # Example (uncomment to disable):
-      # - key: FEATURE_INSURANCE
-      #   value: "off"
-      # - key: FEATURE_EMR
-      #   value: "off"
+      # Currently disabled for this deployment:
+      - key: FEATURE_INSURANCE
+        value: "off"
+      - key: FEATURE_EMR
+        value: "off"
