@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, CircleMarker, Popup, Tooltip } from 'react-lea
 import { Search, MapPin, Star, Clock, Shield, ChevronRight, Navigation, Phone, Map as MapIcon, List } from 'lucide-react';
 import { Card, Badge, Pill, EmptyState } from '../ui';
 import { api } from '../lib/api';
+import { useApp } from '../lib/store';
 import type { Clinic } from '../lib/types';
 import rawData from '../data/sg-clinics.json';
 
@@ -28,9 +29,11 @@ const MUTED = '#7c3aed'; // violet — contrasts with the map background
 const LIST_CAP = 60;
 
 export default function Clinics() {
+  const { isEnabled } = useApp();
+  const mapOn = isEnabled('map');
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [q, setQ] = useState('');
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [view, setView] = useState<'map' | 'list'>(mapOn ? 'map' : 'list');
 
   useEffect(() => { api.clinics().then(setClinics); }, []);
 
@@ -62,17 +65,19 @@ export default function Clinics() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-navy/40" />
           <input value={q} onChange={(e) => setQ(e.target.value)} className="input pl-11" placeholder="Search clinics by name or area…" />
         </div>
-        <div className="flex gap-2 shrink-0">
-          <Pill active={view === 'map'} onClick={() => setView('map')}>
-            <span className="inline-flex items-center gap-1.5"><MapIcon className="h-4 w-4" /> Map</span>
-          </Pill>
-          <Pill active={view === 'list'} onClick={() => setView('list')}>
-            <span className="inline-flex items-center gap-1.5"><List className="h-4 w-4" /> List</span>
-          </Pill>
-        </div>
+        {mapOn && (
+          <div className="flex gap-2 shrink-0">
+            <Pill active={view === 'map'} onClick={() => setView('map')}>
+              <span className="inline-flex items-center gap-1.5"><MapIcon className="h-4 w-4" /> Map</span>
+            </Pill>
+            <Pill active={view === 'list'} onClick={() => setView('list')}>
+              <span className="inline-flex items-center gap-1.5"><List className="h-4 w-4" /> List</span>
+            </Pill>
+          </div>
+        )}
       </div>
 
-      {view === 'map' ? (
+      {mapOn && view === 'map' ? (
         <MapView
           registered={registered}
           others={others}

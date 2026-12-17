@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import type { Patient } from './types';
 import { api } from './api';
+import { DEFAULT_FEATURES, type Features, type FeatureName } from './features';
 
 interface AppState {
   patients: Patient[];
@@ -11,6 +12,8 @@ interface AppState {
   activeClinicId: string;
   setActiveClinicId: (id: string) => void;
   loading: boolean;
+  features: Features;
+  isEnabled: (name: FeatureName) => boolean;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -26,13 +29,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => localStorage.getItem('nuri.activeClinicId') || DEFAULT_CLINIC
   );
   const [loading, setLoading] = useState(true);
+  const [features, setFeatures] = useState<Features>(DEFAULT_FEATURES);
+  const [configLoaded, setConfigLoaded] = useState(false);
 
   useEffect(() => {
     api.patients().then((p) => {
       setPatients(p);
       setLoading(false);
     });
+    api.config()
+      .then((cfg) => setFeatures({ ...DEFAULT_FEATURES, ...(cfg.features as Partial<Features>) }))
+      .catch(() => setFeatures(DEFAULT_FEATURES))
+      .finally(() => setConfigLoaded(true));
   }, []);
+
+  const isEnabled = (name: FeatureName) => features[name] !== false;
 
   const setActivePatientId = (id: string | null) => {
     setActivePatientIdState(id);
@@ -65,9 +76,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         activeClinicId,
         setActiveClinicId,
         loading,
+        features,
+        isEnabled,
       }}
     >
-      {children}
+      {configLoaded ? children : null}
     </Ctx.Provider>
   );
 }

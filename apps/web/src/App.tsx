@@ -30,6 +30,10 @@ import ClinicInsurance from './clinic/Insurance';
 import Reports from './clinic/Reports';
 import Settings from './clinic/Settings';
 import ClinicMessages from './clinic/Messages';
+import { FeatureRoute } from './lib/FeatureRoute';
+
+const P = '/patient/dashboard';
+const C = '/clinic/dashboard';
 
 export default function App() {
   return (
@@ -48,11 +52,11 @@ export default function App() {
         <Route path="appointments" element={<Appointments />} />
         <Route path="appointments/:id" element={<AppointmentDetail />} />
         <Route path="family" element={<Family />} />
-        <Route path="records" element={<HealthRecords />} />
-        <Route path="medications" element={<Medications />} />
-        <Route path="insurance" element={<Insurance />} />
-        <Route path="payments" element={<Payments />} />
-        <Route path="messages" element={<Messages />} />
+        <Route path="records" element={<FeatureRoute feature="emr" redirectTo={P}><HealthRecords /></FeatureRoute>} />
+        <Route path="medications" element={<FeatureRoute feature="medications" redirectTo={P}><Medications /></FeatureRoute>} />
+        <Route path="insurance" element={<FeatureRoute feature="insurance" redirectTo={P}><Insurance /></FeatureRoute>} />
+        <Route path="payments" element={<FeatureRoute feature="payments" redirectTo={P}><Payments /></FeatureRoute>} />
+        <Route path="messages" element={<FeatureRoute feature="messaging" redirectTo={P}><Messages /></FeatureRoute>} />
         <Route path="profile" element={<Profile />} />
         <Route path="notifications" element={<Notifications />} />
       </Route>
@@ -65,11 +69,11 @@ export default function App() {
         <Route path="queue" element={<Queue />} />
         <Route path="appointments" element={<ClinicAppointments />} />
         <Route path="patients" element={<PatientsList />} />
-        <Route path="patients/:id" element={<PatientEMR />} />
-        <Route path="billing" element={<Billing />} />
-        <Route path="insurance" element={<ClinicInsurance />} />
-        <Route path="reports" element={<Reports />} />
-        <Route path="messages" element={<ClinicMessages />} />
+        <Route path="patients/:id" element={<FeatureRoute feature="emr" redirectTo={C}><PatientEMR /></FeatureRoute>} />
+        <Route path="billing" element={<FeatureRoute feature="payments" redirectTo={C}><Billing /></FeatureRoute>} />
+        <Route path="insurance" element={<FeatureRoute feature="insurance" redirectTo={C}><ClinicInsurance /></FeatureRoute>} />
+        <Route path="reports" element={<FeatureRoute feature="reports" redirectTo={C}><Reports /></FeatureRoute>} />
+        <Route path="messages" element={<FeatureRoute feature="messaging" redirectTo={C}><ClinicMessages /></FeatureRoute>} />
         <Route path="settings" element={<Settings />} />
       </Route>
 

@@ -115,6 +115,25 @@ function getPatientAppointments(patientId) {
 // ---------- routes ----------
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
+// ---------- feature flags ----------
+// Each feature is ON by default; set FEATURE_<NAME>=off (or false/0/no) to disable.
+// Toggle on Render via env vars + restart — no rebuild needed.
+const TOGGLEABLE_FEATURES = ['insurance', 'emr', 'payments', 'messaging', 'medications', 'map', 'reports'];
+function isOff(v) {
+  return ['off', 'false', '0', 'no', 'disabled'].includes(String(v || '').trim().toLowerCase());
+}
+function getFeatures() {
+  const features = {};
+  for (const name of TOGGLEABLE_FEATURES) {
+    const env = process.env[`FEATURE_${name.toUpperCase()}`];
+    features[name] = env === undefined ? true : !isOff(env);
+  }
+  return features;
+}
+app.get('/api/config', (req, res) => {
+  res.json({ features: getFeatures() });
+});
+
 app.get('/api/patients', (req, res) => {
   const rows = db.prepare('SELECT * FROM patients ORDER BY is_dependent, name').all();
   res.json(rows);

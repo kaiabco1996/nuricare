@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Card, Avatar, StatTile, Badge, EmptyState, MockBadge } from '../ui';
 import { api } from '../lib/api';
+import { useApp } from '../lib/store';
 import type { Patient } from '../lib/types';
 import { age } from '../lib/format';
 
@@ -22,6 +23,8 @@ function lastVisit(id: string): string {
 }
 
 export default function PatientsList() {
+  const { isEnabled } = useApp();
+  const emrOn = isEnabled('emr');
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
@@ -113,9 +116,13 @@ export default function PatientsList() {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{lastVisit(p.id)}</td>
                     <td className="px-4 py-3 text-right">
-                      <Link to={`/clinic/patients/${p.id}`} className="inline-flex items-center gap-1 rounded-lg bg-nuri-50 px-3 py-1.5 text-xs font-bold text-nuri-600 hover:bg-nuri-100">
-                        <FileText className="h-3.5 w-3.5" /> View EMR
-                      </Link>
+                      {emrOn ? (
+                        <Link to={`/clinic/patients/${p.id}`} className="inline-flex items-center gap-1 rounded-lg bg-nuri-50 px-3 py-1.5 text-xs font-bold text-nuri-600 hover:bg-nuri-100">
+                          <FileText className="h-3.5 w-3.5" /> View EMR
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

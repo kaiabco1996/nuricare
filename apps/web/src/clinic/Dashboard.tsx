@@ -12,7 +12,7 @@ import type { Queue } from '../lib/types';
 import { fmtTime, age } from '../lib/format';
 
 export default function ClinicDashboard() {
-  const { activeClinicId } = useApp();
+  const { activeClinicId, isEnabled } = useApp();
   const [queue, setQueue] = useState<Queue | null>(null);
 
   useEffect(() => {
@@ -66,8 +66,8 @@ export default function ClinicDashboard() {
           <div className="grid gap-2">
             <QA to="/clinic/queue" icon={<ListOrdered className="h-5 w-5" />} label="Manage queue" sub="Call next, check-in" />
             <QA to="/clinic/appointments" icon={<CalendarDays className="h-5 w-5" />} label="Appointments" sub="Calendar & walk-ins" />
-            <QA to="/clinic/patients" icon={<UserPlus className="h-5 w-5" />} label="Patients & EMR" sub="Records & history" />
-            <QA to="/clinic/billing" icon={<CreditCard className="h-5 w-5" />} label="Billing" sub="Invoices & payments" />
+            <QA to="/clinic/patients" icon={<UserPlus className="h-5 w-5" />} label={isEnabled('emr') ? 'Patients & EMR' : 'Patients'} sub={isEnabled('emr') ? 'Records & history' : 'Directory'} />
+            {isEnabled('payments') && <QA to="/clinic/billing" icon={<CreditCard className="h-5 w-5" />} label="Billing" sub="Invoices & payments" />}
           </div>
           <Card className="bg-nuri-gradient text-white border-transparent">
             <div className="flex items-center gap-2 text-sm font-semibold"><BellRing className="h-4 w-4" /> Reminder</div>

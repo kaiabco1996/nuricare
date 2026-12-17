@@ -12,15 +12,17 @@ import type { Appointment } from '../lib/types';
 import { fmtDate, fmtTime } from '../lib/format';
 import { INVOICES, MEDS, INSURANCE } from '../lib/mock';
 
-const QUICK = [
+import type { FeatureName } from '../lib/features';
+
+const QUICK: { to: string; label: string; icon: typeof CalendarPlus; color: string; feature?: FeatureName }[] = [
   { to: '/patient/book', label: 'Book Appointment', icon: CalendarPlus, color: 'bg-nuri-gradient' },
   { to: '/patient/clinics', label: 'Find Clinic', icon: Building2, color: 'bg-navy' },
   { to: '/patient/family', label: 'View Family', icon: Users, color: 'bg-teal-mid' },
-  { to: '/patient/payments', label: 'Make Payment', icon: CreditCard, color: 'bg-emerald-500' },
+  { to: '/patient/payments', label: 'Make Payment', icon: CreditCard, color: 'bg-emerald-500', feature: 'payments' },
 ];
 
 export default function Dashboard() {
-  const { activePatient } = useApp();
+  const { activePatient, isEnabled } = useApp();
   const [appts, setAppts] = useState<Appointment[]>([]);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
-        {QUICK.map(({ to, label, icon: Icon, color }) => (
+        {QUICK.filter((q) => !q.feature || isEnabled(q.feature)).map(({ to, label, icon: Icon, color }) => (
           <Link key={to} to={to} className="card p-4 hover:border-nuri-300 hover:shadow-pop transition-all">
             <span className={`grid place-items-center h-10 w-10 rounded-xl text-white ${color}`}><Icon className="h-5 w-5" /></span>
             <div className="mt-3 text-sm font-bold text-navy-deep leading-tight">{label}</div>
@@ -116,8 +118,11 @@ export default function Dashboard() {
 
         {/* Right column */}
         <div className="space-y-4">
-          <StatTile label="Outstanding" value={`$${outstanding.toFixed(2)}`} sub={outstanding > 0 ? 'Tap Payments to settle' : 'All settled'} icon={<CreditCard className="h-5 w-5" />} accent={outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'} />
+          {isEnabled('payments') && (
+            <StatTile label="Outstanding" value={`$${outstanding.toFixed(2)}`} sub={outstanding > 0 ? 'Tap Payments to settle' : 'All settled'} icon={<CreditCard className="h-5 w-5" />} accent={outstanding > 0 ? 'text-rose-600' : 'text-emerald-600'} />
+          )}
 
+          {isEnabled('insurance') && (
           <Card>
             <SectionTitle action={<Link to="/patient/insurance" className="text-sm font-semibold text-nuri-600"><ChevronRight className="h-4 w-4" /></Link>}>Insurance</SectionTitle>
             <div className="flex items-center gap-3">
@@ -128,7 +133,9 @@ export default function Dashboard() {
               </div>
             </div>
           </Card>
+          )}
 
+          {isEnabled('medications') && (
           <Card>
             <SectionTitle action={<Link to="/patient/medications" className="text-sm font-semibold text-nuri-600"><ChevronRight className="h-4 w-4" /></Link>}>Medications</SectionTitle>
             {meds.length ? (
@@ -145,6 +152,7 @@ export default function Dashboard() {
               </div>
             ) : <div className="text-sm text-navy/50">No active medications.</div>}
           </Card>
+          )}
         </div>
       </div>
     </div>

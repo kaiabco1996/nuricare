@@ -7,24 +7,28 @@ import { useState } from 'react';
 import { Logo, Avatar } from '../ui';
 import { useApp } from '../lib/store';
 
-const NAV = [
+import type { FeatureName } from '../lib/features';
+
+const NAV: { to: string; label: string; icon: typeof LayoutDashboard; feature?: FeatureName }[] = [
   { to: '/patient/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/patient/appointments', label: 'Appointments', icon: CalendarDays },
   { to: '/patient/clinics', label: 'Find a Clinic', icon: Building2 },
   { to: '/patient/family', label: 'My Family', icon: Users },
-  { to: '/patient/records', label: 'Health Records', icon: FileText },
-  { to: '/patient/medications', label: 'Medications', icon: Pill },
-  { to: '/patient/insurance', label: 'Insurance', icon: Shield },
-  { to: '/patient/payments', label: 'Payments', icon: CreditCard },
-  { to: '/patient/messages', label: 'Messages', icon: MessageSquare },
+  { to: '/patient/records', label: 'Health Records', icon: FileText, feature: 'emr' },
+  { to: '/patient/medications', label: 'Medications', icon: Pill, feature: 'medications' },
+  { to: '/patient/insurance', label: 'Insurance', icon: Shield, feature: 'insurance' },
+  { to: '/patient/payments', label: 'Payments', icon: CreditCard, feature: 'payments' },
+  { to: '/patient/messages', label: 'Messages', icon: MessageSquare, feature: 'messaging' },
 ];
 
 export default function PatientShell() {
-  const { activePatient, family, setActivePatientId, activePatientId } = useApp();
+  const { activePatient, family, setActivePatientId, activePatientId, isEnabled } = useApp();
   const navigate = useNavigate();
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   if (!activePatientId) return <Navigate to="/patient/login" replace />;
+
+  const nav = NAV.filter((item) => !item.feature || isEnabled(item.feature));
 
   return (
     <div className="app-bg min-h-screen flex">
@@ -32,7 +36,7 @@ export default function PatientShell() {
       <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-paper-line bg-paper-card/60 backdrop-blur px-4 py-5 sticky top-0 h-screen">
         <Link to="/" className="px-2"><Logo /></Link>
         <nav className="mt-6 flex-1 space-y-1">
-          {NAV.map(({ to, label, icon: Icon }) => (
+          {nav.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -107,7 +111,7 @@ export default function PatientShell() {
 
       {/* Bottom nav (mobile) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-paper-card/95 backdrop-blur border-t border-paper-line flex justify-around py-2">
-        {NAV.slice(0, 5).map(({ to, label, icon: Icon }) => (
+        {nav.slice(0, 5).map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => `flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-semibold ${isActive ? 'text-nuri-600' : 'text-navy/50'}`}>
             <Icon className="h-5 w-5" /> {label.split(' ')[0]}
           </NavLink>

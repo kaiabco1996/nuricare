@@ -17,6 +17,7 @@ async function req<T>(path: string, opts?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  config: () => req<{ features: Record<string, boolean> }>('/config'),
   patients: () => req<Patient[]>('/patients'),
 
   clinics: (params?: { q?: string; area?: string; insurer?: string }) => {
